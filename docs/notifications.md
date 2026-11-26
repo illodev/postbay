@@ -83,7 +83,8 @@ What a network says in its own words, and the agent's own notes, are passed on a
 
 ## Known limitations
 
-- **Not yet tried against the real Slack or a real push service.** Slack is tested against a stand-in; push encryption is checked against
-  the standard's own worked example, byte for byte, but delivery through Google's, Mozilla's and Apple's push services, which each behave
-  a little differently, has not yet been tried.
+- **Push tried for real only in Chrome.** The bell, email and Slack are in real use (Slack posting to a real workspace since November
+  2026), and push reaches Chrome through Google's push service. Push encryption is checked against the standard's own worked example,
+  byte for byte, but delivery through Mozilla's (Firefox) and Apple's (Safari) push services, which each behave a little differently, has
+  not yet been tried.
 - **Slack: incoming webhooks only.** No buttons, no replies in a thread, nothing from Slack back to Postbay.

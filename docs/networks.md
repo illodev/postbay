@@ -64,8 +64,8 @@ disagrees. `npm run check` ([checking a real setup](#checking-a-real-setup)) say
    `GOOGLE_ANALYTICS=true` it also asks for YouTube's read-only Analytics permission ([watch time](#youtube-watch-time)).
 3. **While the consent screen is in *Testing*, Google expires refresh tokens after about 7 days**, and only listed test users can
    connect. Move it to *In production* (unverified is fine for your own channels) so the connection lasts.
-4. Until Google audits the project, every upload is private ([below](#youtube-until-google-audits-the-project)). The audit is a form
-   Google reviews: start it early.
+4. Until Google audits the project, its rules make every upload private, though so far videos have come out public anyway
+   ([below](#youtube-until-google-audits-the-project)). The audit is a form Google reviews: start it early.
 5. The API has a daily quota, and one upload costs a large share of the default. Check the quota page of your project before planning
    how many videos a day you send.
 6. Set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` (and `TOKEN_KEY`) and restart.
@@ -155,16 +155,20 @@ post with one, replies included (and X makes a link of a bare domain too).
 
 ## Private until the network approves the app
 
-Until the network approves the app, **TikTok** (always), **Pinterest** and **YouTube** take the post but only the account can see it.
+Until the network approves the app, **TikTok** (always), **Pinterest** and **YouTube** (by its rules, though
+[not so far](#youtube-until-google-audits-the-project)) take the post but only the account can see it.
 Postbay treats that as a state, not a failure: the post counts as published, shows a *Private* chip with the reason in that network's
 own words, and the approvers are told. Once the network has approved the app, an admin ticks it on the account in *Settings → Accounts*,
 so new posts ask to be public, and *Check again* on an existing post looks at it again. A private post gets **no readings**.
 
 ### YouTube until Google audits the project
 
-Videos uploaded through the API by a project that has not passed Google's audit are forced to **private**, whatever is asked. Once the
-audit passes, an admin ticks *Google has audited this project* on the account. Until then, someone has to make each video public in
-YouTube Studio.
+Google's rules force videos uploaded through the API by a project that has not passed its audit to **private**, whatever is asked.
+**So far that has not happened**: wherever Postbay has published to YouTube, Shorts from unaudited projects came out public from the
+upload. Postbay asks YouTube after each one either way, and a video that did come out private shows the *Private* chip; someone then has
+to make it public in YouTube Studio. An admin ticks *Google has audited this project* on the account once the audit passes, or once the
+channel's videos are coming out public anyway: that drops the warning when scheduling, and gives a scheduled video the wait below before
+it is called private.
 
 YouTube makes a scheduled video public a little after its time, not at that second: an audited channel's video still private just after
 its hour is looked at again after 1, 2, 5 and 10 minutes and then every 15, for 45 minutes, before it is called private.
@@ -308,7 +312,7 @@ What to watch for on each:
 | Network | Watch for |
 | --- | --- |
 | Facebook and Instagram | The app needs Meta's review before anyone but its own developers can connect. The Instagram account must be professional and linked to a Page. Facebook's native scheduling needs at least 10 minutes' lead: cancel a held post once and check it disappears from the Page's scheduled posts. Prizes need `META_WEBHOOK_VERIFY_TOKEN` |
-| YouTube | Until Google audits the project every upload is private. A consent screen in *Testing* expires refresh tokens after about 7 days. Watch time needs `GOOGLE_ANALYTICS` and a verified project |
+| YouTube | Until Google audits the project its rules make every upload private (so far they have come out public). A consent screen in *Testing* expires refresh tokens after about 7 days. Watch time needs `GOOGLE_ANALYTICS` and a verified project |
 | Threads | One token, 60 days, renewed by Postbay |
 | Bluesky | An app password, never the account's password |
 | X | Every post is billed by X; a link in the text makes it dearer |
@@ -318,11 +322,13 @@ What to watch for on each:
 
 ## Known limitations
 
-- **Not yet tried against the real networks.** Each connector is written from the network's public documentation and tested against a
-  stand-in that answers as that documentation says (`apps/api/test/fakes`). Request shapes, limits, error codes and how a post's id comes
-  back may differ from what the real service does today. Expect the first real run of each network to find something; the
-  [transcript](#the-transcript) is how to report it. The parts most likely to differ: Facebook's three-step Reels upload, the error codes
-  mapped to each [kind of failure](publishing.md#failures-and-retries), the Graph API version, and the numeric limits of each network.
+- **Tried for real on Instagram, Facebook, Threads, LinkedIn, YouTube and Bluesky; TikTok only in its sandbox; Pinterest and X not
+  yet.** Each connector is written from the network's public documentation and tested against a stand-in that answers as that
+  documentation says (`apps/api/test/fakes`). The first real runs found two things the stand-ins had let through, both fixed since:
+  Instagram's comments were subscribed with a field Meta does not take on a Page, and Facebook had retired the metric a Reel's reach
+  was read from. Expect the first real run of Pinterest and X to find something too; the [transcript](#the-transcript) is how to report
+  it. On every network, the error codes mapped to each [kind of failure](publishing.md#failures-and-retries) have been checked only
+  against the failures that have come up, and the Graph API version and each network's numeric limits change over time.
 - **TikTok may refuse the audit** for a tool that posts for a team. Without it every post is private.
 - **Meta comments and private messages need an app review.** Until Meta has reviewed the app, it pushes no comments and lets no private
   message go to accounts outside your team; prizes then depend on reading comments every few minutes, which Meta's documentation does

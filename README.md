@@ -89,9 +89,15 @@ setting is in [Configuration](docs/configuration.md).
 
 ## Status
 
-Every connection to a social network is written against that network's documentation and tested against a local stand-in;
-none has been run against real accounts yet. Some networks (TikTok, Pinterest, YouTube) keep posts private until they review
-the app, and TikTok may not approve an app like this one.
+In use since October 2026, on two deployments with the Compose setup. Posts have gone out to real accounts on **Instagram,
+Facebook, Threads, LinkedIn, YouTube and Bluesky** (Reels, carousels, albums, Shorts and videos), approved and scheduled from the
+web and from Claude through MCP, with notifications in the app, by email, on Slack and as push.
+
+Not yet tried for real: **Pinterest** and **X**, and **TikTok** beyond its sandbox, where it has posted while TikTok reviews the app.
+Their connectors, like the others, are written against each network's documentation and tested against a local stand-in, so expect
+their first real run to find something ([networks](docs/networks.md#known-limitations)). TikTok keeps every post private until it
+audits the app, and may not approve an app like this one. **Prizes** have not reached the public yet: Meta sends no private message
+outside your team until it has reviewed the app.
 
 ## License
 
