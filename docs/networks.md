@@ -322,13 +322,14 @@ What to watch for on each:
 
 ## Known limitations
 
-- **Tried for real on Instagram, Facebook, Threads, LinkedIn, YouTube and Bluesky; TikTok only in its sandbox; Pinterest and X not
+- **Tried for real on Instagram, Facebook, Threads, LinkedIn, YouTube, Bluesky and X; TikTok only in its sandbox; Pinterest not
   yet.** Each connector is written from the network's public documentation and tested against a stand-in that answers as that
   documentation says (`apps/api/test/fakes`). The first real runs found two things the stand-ins had let through, both fixed since:
   Instagram's comments were subscribed with a field Meta does not take on a Page, and Facebook had retired the metric a Reel's reach
-  was read from. Expect the first real run of Pinterest and X to find something too; the [transcript](#the-transcript) is how to report
-  it. On every network, the error codes mapped to each [kind of failure](publishing.md#failures-and-retries) have been checked only
-  against the failures that have come up, and the Graph API version and each network's numeric limits change over time.
+  was read from. Expect Pinterest's first real run, and TikTok's first beyond its sandbox, to find something too; the
+  [transcript](#the-transcript) is how to report it. On every network, the error codes mapped to each
+  [kind of failure](publishing.md#failures-and-retries) have been checked only against the failures that have come up, and the Graph
+  API version and each network's numeric limits change over time.
 - **TikTok may refuse the audit** for a tool that posts for a team. Without it every post is private.
 - **Meta comments and private messages need an app review.** Until Meta has reviewed the app, it pushes no comments and lets no private
   message go to accounts outside your team; prizes then depend on reading comments every few minutes, which Meta's documentation does
