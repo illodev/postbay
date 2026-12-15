@@ -129,7 +129,7 @@ real networks answer the way the stand-ins do: they were written from each netwo
 It covers: a connect button per network; sign-in pages for five of them, a board picker for Pinterest, and a handle and app-password form for
 Bluesky (a wrong password refused, the right one never coming back to the page); tokens sealed in the database; the approval flag for TikTok and
 Pinterest; the settings each network asks for in the schedule dialog (TikTok's settings asked of TikTok while the post is written, its empty
-privacy choice with only "Only me" before the audit, unticked permissions, one consent sentence at a time, word for word, and the branded-content
+privacy dropdown listing every option but letting only "Only me" be picked before the audit, unticked permissions, one consent sentence at a time, word for word, and the branded-content
 rules; alt text; Pinterest's title and link) and only the fields showing being saved; Bluesky's limit counting characters
 as a person sees them; the worker publishing to all eight and what each fake received; TikTok kept private until audited; the readings and the results
 page, one section per network and never a total across them; prizes (switching them on, a link and a file, the reconnect needed for the permission to

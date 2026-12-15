@@ -69,14 +69,22 @@ export interface Issue {
 export interface OptionField {
   key: string;
   label: string;
-  /** 'info' is a line to read (who the post goes out as, how long processing takes), with nothing to fill in. */
-  type: 'text' | 'url' | 'select' | 'checkbox' | 'info';
+  /**
+   * 'info' is a line to read (who the post goes out as, how long processing takes), with nothing to fill in. 'preview' shows the
+   * content that will be posted (TikTok asks for it on the page where the post is written), with nothing to fill in either.
+   */
+  type: 'text' | 'url' | 'select' | 'checkbox' | 'info' | 'preview';
   /** A required field with no default has to be chosen by a person: nothing is filled in for them. */
   required?: boolean;
   help?: string;
   maxLength?: number;
-  /** `disabledWhen`: this choice cannot be picked while that checkbox is ticked (TikTok: branded content cannot be "Only me"). */
-  choices?: { value: string; label: string; disabledWhen?: string }[];
+  /**
+   * `disabledWhen`: this choice cannot be picked while that checkbox is ticked (TikTok: branded content cannot be "Only me").
+   * `disabled`: it cannot be picked at all for now (TikTok, before its audit: anything but "Only me"). `why` says why, next to it.
+   */
+  choices?: { value: string; label: string; disabledWhen?: string; disabled?: boolean; why?: string }[];
+  /** A select shown as a dropdown even with a handful of choices, where the network asks for one (TikTok's privacy). */
+  dropdown?: boolean;
   default?: string | boolean;
   /** Only for these placements; absent means all. */
   placements?: string[];
@@ -88,6 +96,8 @@ export interface OptionField {
   disabled?: boolean;
   /** Text the network obliges the app to show next to the field, word for word. */
   notice?: string;
+  /** Words of the notice that link to the network's own pages (TikTok's Music Usage Confirmation and Branded Content Policy). */
+  links?: { text: string; url: string }[];
 }
 
 /** The settings to ask for when a post for this account is being written, as the network says right now (TikTok's creator info). */

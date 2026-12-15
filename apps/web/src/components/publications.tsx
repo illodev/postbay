@@ -368,6 +368,9 @@ export function ScheduleDialog({ version, brandId, zone, initialWhen, onClose }:
   const errorCount = selected.reduce((n, id) => n + errorsOf(id).length, 0);
   const warningCount = selected.reduce((n, id) => n + warningsOf(id).length, 0);
   const missingWhen = selected.filter((id) => !draftOf(id).when);
+  // What stops it, in the words of the check that stops it: the tooltip of the disabled button says it (TikTok asks for its own
+  // sentence there when a promotion has no kind chosen).
+  const blocking = [...new Set(blocked.flatMap((id) => errorsOf(id).map((i) => i.message)))];
   const issuesId = useId();
 
   const create = useMutation({
@@ -512,6 +515,7 @@ export function ScheduleDialog({ version, brandId, zone, initialWhen, onClose }:
             blockedDays={cal.data?.blocked}
             free={free}
             issuesId={issuesId}
+            media={version.assets}
           />
         )}
 
@@ -564,7 +568,7 @@ export function ScheduleDialog({ version, brandId, zone, initialWhen, onClose }:
           </span>
           <button type="button" className="btn" onClick={onClose}>{t('common.cancel')}</button>
           {/* A disabled button takes no pointer: the tooltip that says why hangs on a wrapper. */}
-          <Tipped label={blocked.length ? t('publications.schedule.blockedHint') : missingWhen.length ? t('publications.schedule.needsWhen') : undefined}>
+          <Tipped label={blocked.length ? (blocking.length ? <>{blocking.slice(0, 3).map((m) => <span key={m} className="pb-tip-line">{m}</span>)}</> : t('publications.schedule.blockedHint')) : missingWhen.length ? t('publications.schedule.needsWhen') : undefined}>
             <span className="tip-host">
               <button className="btn btn-primary" disabled={create.isPending || selected.length === 0 || blocked.length > 0}>
                 {create.isPending ? t('publications.schedule.submitting') : several ? t('publications.schedule.submitMany', { count: selected.length }) : t('publications.schedule.submit')}
@@ -578,7 +582,7 @@ export function ScheduleDialog({ version, brandId, zone, initialWhen, onClose }:
 }
 
 /** What goes out on one account of the schedule dialog: how it goes out and as which kind of post, when, the text, and the network's settings. */
-function AccountDraft({ account, draft, onChange, plan: p, checking, asked, fields, values, caps, capsKnown, zone, blockedDays, free, issuesId }: {
+function AccountDraft({ account, draft, onChange, plan: p, checking, asked, fields, values, caps, capsKnown, zone, blockedDays, free, issuesId, media }: {
   account: Account;
   draft: Draft;
   onChange: (patch: Partial<Draft>) => void;
@@ -593,6 +597,8 @@ function AccountDraft({ account, draft, onChange, plan: p, checking, asked, fiel
   blockedDays?: { day: string; reason: string }[];
   free: CalendarData['slots'];
   issuesId: string;
+  /** The version's files, for the preview a network asks for (TikTok). */
+  media?: VersionDetail['assets'];
 }) {
   const issues = p?.issues ?? [];
   const textIssues = issues.filter((i) => i.field === 'text');
@@ -700,7 +706,7 @@ function AccountDraft({ account, draft, onChange, plan: p, checking, asked, fiel
       {!draft.byHand && asked?.isLoading && <p className="muted small pb-quiet">{t('publications.opt.asking', { network: netName(account.network) })}</p>}
       {!draft.byHand && !!asked?.error && <ErrorBox error={asked.error} />}
       {!draft.byHand && (
-        <NetworkOptions network={account.network} fields={fields} placement={p?.placement ?? (draft.placement || undefined)} values={values} onChange={(k, v) => onChange({ typed: { ...draft.typed, [k]: v } })} />
+        <NetworkOptions network={account.network} fields={fields} placement={p?.placement ?? (draft.placement || undefined)} values={values} onChange={(k, v) => onChange({ typed: { ...draft.typed, [k]: v } })} media={media} />
       )}
 
       <IssueList issues={otherIssues} id={issuesId} />

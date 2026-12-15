@@ -166,8 +166,14 @@ describe('the names the schedule dialog shows', () => {
     expect(es.maxDuration!.label).toBe('Esta cuenta puede publicar vídeos de hasta 180 segundos.');
     expect(es.allowComment).toMatchObject({ label: 'Permitir comentarios', disabled: true, help: 'Los comentarios están desactivados para esta cuenta en los ajustes de TikTok.' });
     expect(es.privacy!.choices).toEqual([
-      { value: 'SELF_ONLY', label: 'Solo yo', disabledWhen: 'brandedContent' }, { value: 'FOLLOWER_OF_CREATOR', label: 'Seguidores' }, { value: 'SOMETHING_NEW', label: 'SOMETHING_NEW' },
+      { value: 'SELF_ONLY', label: 'Solo yo', disabledWhen: 'brandedContent', why: 'El contenido de marca no puede ser privado.' }, { value: 'FOLLOWER_OF_CREATOR', label: 'Seguidores' }, { value: 'SOMETHING_NEW', label: 'SOMETHING_NEW' },
     ]);
+    expect(es.labelPaid!.label).toBe('Tu foto o vídeo llevará la etiqueta «Paid partnership».');
+    expect(es.preview!.label).toBe('Lo que se va a publicar');
+    // Before the audit, the choices that cannot be picked yet say why, in the reader's language.
+    const before = (await c('tiktok').accountOptions!(account('tiktok', { externalId: 'open-1', providerData: { audited: false } }), cenv('tok'))).fields;
+    const why = localizeOptions('tiktok', before, 'es').find((f) => f.key === 'privacy')!.choices!.find((x) => x.value === 'FOLLOWER_OF_CREATOR')!.why;
+    expect(why).toBe('Disponible cuando TikTok haya auditado esta app.');
     expect(es.consent!.label).toBe('Acepto');
     expect(es.consent!.notice).toBe("By posting, you agree to TikTok's Music Usage Confirmation.");
   });

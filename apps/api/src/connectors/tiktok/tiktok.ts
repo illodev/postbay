@@ -25,7 +25,9 @@ import { TIKTOK_METRICS_SCOPE } from './oauth.js';
  * obliges the app to ask TikTok, while the post is being written, what this creator may do (creator_info): only the privacy
  * choices it returns may be offered, comments, duets and stitches it has switched off must be shown switched off, and the
  * creator's nickname must be shown. That is accountOptions(); what it says is kept on the account so scheduling is checked against
- * it, and publishing asks again before anything is sent.
+ * it, and publishing asks again before anything is sent. The guidelines (content-sharing-guidelines, as of 30 Nov 2026) also ask for
+ * the privacy as a dropdown, a preview of what will be posted, the label the post will carry once a kind of promotion is chosen, and
+ * links to the policies the agreement names.
  */
 const PRIVACY = [
   { value: 'SELF_ONLY', label: 'Only me' },
@@ -35,6 +37,15 @@ const PRIVACY = [
 ];
 const CONSENT = "By posting, you agree to TikTok's Music Usage Confirmation.";
 const CONSENT_BRANDED = "By posting, you agree to TikTok's Branded Content Policy and Music Usage Confirmation.";
+/** The pages the agreements name, linked where TikTok's guidelines link them. */
+const MUSIC_USAGE = { text: 'Music Usage Confirmation', url: 'https://www.tiktok.com/legal/page/global/music-usage-confirmation/en' };
+const BRANDED_POLICY = { text: 'Branded Content Policy', url: 'https://www.tiktok.com/legal/page/global/bc-policy/en' };
+/** What TikTok's guidelines say to show once the kind of promotion is chosen: one label, the paid one when both are ticked. */
+const LABEL_PROMOTIONAL = "Your photo/video will be labeled as 'Promotional content'";
+const LABEL_PAID = "Your photo/video will be labeled as 'Paid partnership'";
+/** Why a privacy choice cannot be picked: TikTok's own words for branded content, and the audit. */
+const BRANDED_NOT_PRIVATE = 'Branded content visibility cannot be set to private.';
+const AFTER_AUDIT = 'Available once TikTok has audited this app.';
 const PROCESSING_NOTE = 'After it is sent, TikTok can take a few minutes to process the post before it shows on the profile.';
 const UNAUDITED_HELP = "Until TikTok audits this app, it only takes posts that only the account can see (\"Only me\"), and only from a TikTok account that is itself set to private in TikTok's settings.";
 
@@ -76,27 +87,31 @@ const CAPS: Capabilities = {
 function optionFields(privacyOptions: string[], info: CreatorInfo, audited = true): OptionField[] {
   const known = PRIVACY.filter((p) => privacyOptions.includes(p.value));
   const unknown = privacyOptions.filter((v) => !PRIVACY.some((p) => p.value === v)).map((v) => ({ value: v, label: v }));
-  // Branded content cannot be private, so "Only me" cannot be picked while it is ticked.
-  const choices = [...known, ...unknown]
-    .filter((c) => audited || c.value === 'SELF_ONLY')
-    .map((c) => (c.value === 'SELF_ONLY' ? { ...c, disabledWhen: 'brandedContent' } : c));
+  // Every choice TikTok gives this creator is shown. Branded content cannot be private, so "Only me" cannot be picked while it is
+  // ticked; and before the audit TikTok takes nothing but "Only me", so the others are there, saying why they cannot be picked yet.
+  const choices = [...known, ...unknown].map((c) =>
+    c.value === 'SELF_ONLY' ? { ...c, disabledWhen: 'brandedContent', why: BRANDED_NOT_PRIVATE } : audited ? c : { ...c, disabled: true, why: AFTER_AUDIT },
+  );
   const off = (flag: boolean | undefined, what: string) => (flag ? { disabled: true, help: `${what} are turned off for this account in TikTok's own settings.` } : {});
   return [
     ...(info.nickname || info.username
       ? [{ key: 'creator', label: `Posting to TikTok as ${info.nickname ?? info.username}${info.username && info.nickname ? ` (@${info.username})` : ''}`, type: 'info' as const }]
       : []),
+    { key: 'preview', label: 'What will be posted', type: 'preview' },
     {
-      key: 'privacy', label: 'Who can see this post', type: 'select', required: true, choices,
+      key: 'privacy', label: 'Who can see this post', type: 'select', required: true, dropdown: true, choices,
       help: audited ? 'TikTok asks that nobody is chosen for you.' : `TikTok asks that nobody is chosen for you. ${UNAUDITED_HELP}`,
     },
     { key: 'allowComment', label: 'Allow comments', type: 'checkbox', default: false, ...off(info.commentDisabled, 'Comments') },
     { key: 'allowDuet', label: 'Allow duets', type: 'checkbox', default: false, placements: ['video'], ...off(info.duetDisabled, 'Duets') },
     { key: 'allowStitch', label: 'Allow stitches', type: 'checkbox', default: false, placements: ['video'], ...off(info.stitchDisabled, 'Stitches') },
     { key: 'commercial', label: 'This post promotes a brand, product or service', type: 'checkbox', default: false, help: 'Say whether it is your own brand, branded content, or both.' },
-    { key: 'yourBrand', label: 'Your brand', type: 'checkbox', default: false, showWhen: 'commercial', help: "You are promoting yourself or your own business. The post will be labelled 'Promotional content'." },
-    { key: 'brandedContent', label: 'Branded content', type: 'checkbox', default: false, showWhen: 'commercial', help: "You are promoting another brand or a third party. The post will be labelled 'Paid partnership', and it cannot be private." },
-    { key: 'consent', label: 'I agree', type: 'checkbox', required: true, hideWhen: 'brandedContent', notice: CONSENT },
-    { key: 'consentBranded', label: 'I agree', type: 'checkbox', required: true, showWhen: 'brandedContent', notice: CONSENT_BRANDED },
+    { key: 'yourBrand', label: 'Your brand', type: 'checkbox', default: false, showWhen: 'commercial', help: 'You are promoting yourself or your own business.' },
+    { key: 'brandedContent', label: 'Branded content', type: 'checkbox', default: false, showWhen: 'commercial', help: 'You are promoting another brand or a third party. Branded content cannot be private.' },
+    { key: 'labelPromotional', label: LABEL_PROMOTIONAL, type: 'info', showWhen: 'yourBrand', hideWhen: 'brandedContent' },
+    { key: 'labelPaid', label: LABEL_PAID, type: 'info', showWhen: 'brandedContent' },
+    { key: 'consent', label: 'I agree', type: 'checkbox', required: true, hideWhen: 'brandedContent', notice: CONSENT, links: [MUSIC_USAGE] },
+    { key: 'consentBranded', label: 'I agree', type: 'checkbox', required: true, showWhen: 'brandedContent', notice: CONSENT_BRANDED, links: [BRANDED_POLICY, MUSIC_USAGE] },
     { key: 'title', label: 'Title of the photos', type: 'text', maxLength: 90, placements: ['photo'], help: 'The title of the piece is used if this is empty.' },
     ...(info.maxVideoPostDurationSec ? [{ key: 'maxDuration', label: `This account can post videos of up to ${info.maxVideoPostDurationSec} seconds.`, type: 'info' as const, placements: ['video'] }] : []),
     { key: 'processing', label: PROCESSING_NOTE, type: 'info' },

@@ -328,11 +328,14 @@ await step('TikTok: the settings come from TikTok while the post is written, not
   // The app's own select: empty shows its placeholder; its choices are listed once it is opened.
   const privacy = opts.getByRole('combobox', { name: /Who can see this post/ });
   assert((await privacy.innerText()).includes('Choose…'), 'who can see the post must start empty');
-  // The app has not passed TikTok's audit: TikTok only takes "Only me", so that is the only choice offered.
+  // Every option creator_info gives is listed, as TikTok asks; before the audit TikTok only takes "Only me", so the rest are
+  // there but cannot be picked, and each says why.
   await privacy.click();
-  const offered = await p.getByRole('option').allInnerTexts();
+  const offered = await p.getByRole('option').evaluateAll((os) => os.map((o) => ({ off: o.getAttribute('aria-disabled') === 'true', text: o.textContent ?? '' })));
   await p.keyboard.press('Escape');
-  assert(JSON.stringify(offered.map((o) => o.trim())) === JSON.stringify(['Only me']), `before the audit only "Only me" is offered, got ${JSON.stringify(offered)}`);
+  const pickable = offered.filter((o) => !o.off);
+  assert(offered.length > 1 && pickable.length === 1 && pickable[0].text.startsWith('Only me'), `before the audit every option is listed and only "Only me" can be picked, got ${JSON.stringify(offered)}`);
+  assert(offered.filter((o) => o.off).every((o) => o.text.includes('Available once TikTok has audited this app.')), `each option that cannot be picked says why, got ${JSON.stringify(offered)}`);
   for (const label of ['Allow comments', 'Allow duets', 'Allow stitches']) {
     const box = opts.getByLabel(new RegExp(label));
     if (await box.count()) assert(!(await box.isChecked()), `${label} must start unticked`);
@@ -355,16 +358,21 @@ await step('TikTok: the settings come from TikTok while the post is written, not
 
   // Promoting something has to say what; branded content cannot be private, and brings its own consent sentence instead of the plain one.
   await opts.getByLabel(/This post promotes a brand/).check();
-  await d.getByText(/say whether it is your own brand, branded content, or both/).waitFor();
+  await d.getByText(/You need to indicate if your content promotes yourself, a third party, or both/).first().waitFor();
   await opts.getByLabel(/^Branded content/).check();
-  assert(await privacy.locator('option', { hasText: 'Only me' }).isDisabled(), '"Only me" cannot be picked for branded content');
+  await opts.getByText("Your photo/video will be labeled as 'Paid partnership'").waitFor();
+  await privacy.click();
+  const onlyMe = p.getByRole('option', { name: /^Only me/ });
+  assert((await onlyMe.getAttribute('aria-disabled')) === 'true', '"Only me" cannot be picked for branded content');
+  assert((await onlyMe.innerText()).includes('Branded content visibility cannot be set to private.'), '"Only me" says why it cannot be picked');
+  await p.keyboard.press('Escape');
   await d.getByText(/Branded content cannot be private/).waitFor();
   await brandedConsent.waitFor();
   assert((await plainConsent.count()) === 0, 'the branded-content consent replaces the plain one');
   await d.getByText(/TikTok needs this agreement for branded content/).waitFor();
   await shot(p, 'schedule-tiktok-branded');
   await opts.getByLabel(/This post promotes a brand/).uncheck();
-  await d.getByText(/Branded content cannot be private|say whether it is your own brand/).waitFor({ state: 'detached' });
+  await d.getByText(/Branded content cannot be private on TikTok|You need to indicate if your content promotes yourself/).waitFor({ state: 'detached' });
   await plainConsent.waitFor();
   assert((await brandedConsent.count()) === 0, 'back to the plain consent sentence');
   // The consent is the last thing missing.

@@ -90,7 +90,7 @@ describe('TikTok: the controls it obliges the app to show', () => {
   it('declares them, with nothing chosen for the person', () => {
     const opts = tt().capabilities().options!;
     const byKey = Object.fromEntries(opts.map((o) => [o.key, o]));
-    expect(byKey.privacy).toMatchObject({ type: 'select', required: true });
+    expect(byKey.privacy).toMatchObject({ type: 'select', required: true, dropdown: true }); // a dropdown, as TikTok asks
     expect(byKey.privacy!.default).toBeUndefined(); // no default privacy
     for (const k of ['allowComment', 'allowDuet', 'allowStitch', 'commercial']) expect(byKey[k]!.default).toBe(false); // all unticked
     expect(byKey.consent!.notice).toBe("By posting, you agree to TikTok's Music Usage Confirmation.");
@@ -98,8 +98,15 @@ describe('TikTok: the controls it obliges the app to show', () => {
     expect(byKey.consentBranded!.showWhen).toBe('brandedContent');
     expect(byKey.consent!.hideWhen).toBe('brandedContent'); // one agreement at a time
     expect(byKey.yourBrand!.showWhen).toBe('commercial');
-    expect(byKey.yourBrand!.help).toContain("'Promotional content'");
-    expect(byKey.brandedContent!.help).toContain("'Paid partnership'");
+    // The label the post will carry, in TikTok's words: the promotional one for your brand alone, the paid one as soon as branded content is ticked.
+    expect(byKey.labelPromotional).toMatchObject({ type: 'info', label: "Your photo/video will be labeled as 'Promotional content'", showWhen: 'yourBrand', hideWhen: 'brandedContent' });
+    expect(byKey.labelPaid).toMatchObject({ type: 'info', label: "Your photo/video will be labeled as 'Paid partnership'", showWhen: 'brandedContent' });
+    // The policies the agreements name link to TikTok's own pages.
+    expect(byKey.consent!.links).toEqual([{ text: 'Music Usage Confirmation', url: 'https://www.tiktok.com/legal/page/global/music-usage-confirmation/en' }]);
+    expect(byKey.consentBranded!.links!.map((l) => l.text)).toEqual(['Branded Content Policy', 'Music Usage Confirmation']);
+    for (const k of ['consent', 'consentBranded']) for (const l of byKey[k]!.links!) expect(byKey[k]!.notice).toContain(l.text);
+    // A preview of what will be posted, where the post is written.
+    expect(byKey.preview).toMatchObject({ type: 'preview' });
     expect(byKey.processing).toMatchObject({ type: 'info', label: expect.stringContaining('few minutes') });
   });
 
@@ -111,16 +118,22 @@ describe('TikTok: the controls it obliges the app to show', () => {
     const byKey = Object.fromEntries(r.fields.map((o) => [o.key, o]));
     expect(byKey.creator).toMatchObject({ type: 'info', label: 'Posting to TikTok as Lumen Coffee (@lumencoffee)' });
     // Only what TikTok offers, nothing chosen, and "Only me" not available for branded content.
-    expect(byKey.privacy!.choices).toEqual([{ value: 'SELF_ONLY', label: 'Only me', disabledWhen: 'brandedContent' }, { value: 'FOLLOWER_OF_CREATOR', label: 'Followers' }]);
+    expect(byKey.privacy!.choices).toEqual([
+      { value: 'SELF_ONLY', label: 'Only me', disabledWhen: 'brandedContent', why: 'Branded content visibility cannot be set to private.' },
+      { value: 'FOLLOWER_OF_CREATOR', label: 'Followers' },
+    ]);
     expect(byKey.privacy!.default).toBeUndefined();
     expect(byKey.allowComment).toMatchObject({ disabled: true, default: false });
     expect(byKey.allowDuet!.disabled).toBeUndefined();
     expect(byKey.allowStitch!.disabled).toBe(true);
     expect(byKey.maxDuration!.label).toContain('180 seconds');
     expect(r.remember).toMatchObject({ username: 'lumencoffee', creatorInfo: { privacyLevelOptions: ['FOLLOWER_OF_CREATOR', 'SELF_ONLY'], commentDisabled: true, stitchDisabled: true, maxVideoPostDurationSec: 180, nickname: 'Lumen Coffee' } });
-    // Until TikTok audits the app, only "Only me" is offered, and it says the TikTok account itself must be private.
+    // Until TikTok audits the app, every choice TikTok gives is shown, but only "Only me" can be picked, the others saying why; and it
+    // says the TikTok account itself must be private.
     const unaudited = (await tt().accountOptions!(acc(false), env('tok'))).fields.find((f) => f.key === 'privacy')!;
-    expect(unaudited.choices!.map((c) => c.value)).toEqual(['SELF_ONLY']);
+    expect(unaudited.choices!.map((c) => c.value)).toEqual(['SELF_ONLY', 'FOLLOWER_OF_CREATOR']);
+    expect(unaudited.choices!.filter((c) => c.disabled).map((c) => c.value)).toEqual(['FOLLOWER_OF_CREATOR']);
+    expect(unaudited.choices!.find((c) => c.value === 'FOLLOWER_OF_CREATOR')!.why).toBe('Available once TikTok has audited this app.');
     expect(unaudited.help).toContain('set to private');
   });
 

@@ -398,13 +398,21 @@ export interface Capabilities {
 export interface OptionField {
   key: string;
   label: string;
-  /** 'info' is a line to read (who the post goes out as, how long processing takes), with nothing to fill in. */
-  type: 'text' | 'url' | 'select' | 'checkbox' | 'info';
+  /**
+   * 'info' is a line to read (who the post goes out as, how long processing takes), with nothing to fill in. 'preview' shows what
+   * will be posted (TikTok asks for it where the post is written).
+   */
+  type: 'text' | 'url' | 'select' | 'checkbox' | 'info' | 'preview';
   required?: boolean;
   help?: string;
   maxLength?: number;
-  /** `disabledWhen`: the choice cannot be picked while that checkbox is ticked. */
-  choices?: { value: string; label: string; disabledWhen?: string }[];
+  /**
+   * `disabledWhen`: the choice cannot be picked while that checkbox is ticked. `disabled`: it cannot be picked at all for now.
+   * `why` says why, next to it, while it cannot be picked.
+   */
+  choices?: { value: string; label: string; disabledWhen?: string; disabled?: boolean; why?: string }[];
+  /** Shown as a dropdown even with a handful of choices (TikTok asks for one). */
+  dropdown?: boolean;
   default?: string | boolean;
   placements?: string[];
   showWhen?: string;
@@ -414,6 +422,8 @@ export interface OptionField {
   disabled?: boolean;
   /** Text the network obliges the app to show next to the field, word for word. */
   notice?: string;
+  /** Words of the notice that link to the network's own pages. */
+  links?: { text: string; url: string }[];
 }
 
 /** The settings to ask for when writing a post for one account (TikTok's are asked of TikTok at that moment). */

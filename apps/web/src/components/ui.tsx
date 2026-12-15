@@ -362,6 +362,8 @@ export interface SelectOption<T extends string> {
   label: ReactNode;
   /** shown before the label, in the list and in the closed select: a NetMark, an Avatar, an icon */
   icon?: ReactNode;
+  /** a second, smaller line under the label, only in the list: never in the closed select (such as why it cannot be picked) */
+  hint?: ReactNode;
   disabled?: boolean;
 }
 
@@ -387,7 +389,14 @@ export function Select<T extends string>({ value, onChange, options, placeholder
             {options.map((o) => (
               <RSelect.Item key={o.value} value={o.value} disabled={o.disabled} className="menu-item">
                 {o.icon}
-                <RSelect.ItemText>{o.label}</RSelect.ItemText>
+                {o.hint ? (
+                  <span className="select-item-body">
+                    <RSelect.ItemText>{o.label}</RSelect.ItemText>
+                    <span className="select-item-hint">{o.hint}</span>
+                  </span>
+                ) : (
+                  <RSelect.ItemText>{o.label}</RSelect.ItemText>
+                )}
                 <RSelect.ItemIndicator className="select-check">
                   <Icon name="check" />
                 </RSelect.ItemIndicator>

@@ -147,7 +147,9 @@ describe('connecting Threads, X, LinkedIn, Pinterest and TikTok', () => {
     expect(r.body.live).toBe(true);
     expect(tiktok.callsTo('/v2/post/publish/creator_info/query/').length).toBe(before + 1);
     const privacy = r.body.fields.find((f: any) => f.key === 'privacy');
-    expect(privacy.choices.map((c: any) => c.value)).toEqual(['SELF_ONLY']); // not audited: only "Only me"
+    // Not audited: every choice TikTok gives is shown, but only "Only me" can be picked.
+    expect(privacy.choices.map((c: any) => c.value)).toEqual(['SELF_ONLY', 'FOLLOWER_OF_CREATOR']);
+    expect(privacy.choices.filter((c: any) => !c.disabled).map((c: any) => c.value)).toEqual(['SELF_ONLY']);
     expect(r.body.fields.find((f: any) => f.key === 'allowComment').disabled).toBe(true);
     expect((await row(id)).provider_data.creatorInfo).toMatchObject({ privacyLevelOptions: ['SELF_ONLY', 'FOLLOWER_OF_CREATOR'], commentDisabled: true });
     // An account TikTok has stopped answering for is reported as such, not as a broken page.

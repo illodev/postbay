@@ -162,6 +162,16 @@
 .pb-off { margin-left: .5rem; font-size: .75rem; color: var(--muted); border: 1px solid var(--border-strong); border-radius: 5px; padding: 0 .4rem; white-space: nowrap; }
 .pb-consent { display: flex; flex-direction: column; gap: .55rem; padding: .7rem .85rem; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--bg); }
 .pb-consent-text { margin: 0; font-weight: 500; }
+.pb-consent-text a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.pb-consent-text a:hover { color: var(--accent); }
+/* The label TikTok will put on a promotion, under the boxes that choose it. */
+.pb-opt-line { margin: 0; padding: .45rem .7rem; font-size: .875rem; font-weight: 500; background: var(--surface-2); border-radius: var(--radius-sm); }
+/* A choice that cannot be picked yet says why, in the list itself. */
+/* What will be posted: the video at the size a phone shows it, or the pictures in a row. */
+.pb-post-preview { margin: 0; display: flex; flex-direction: column; gap: .4rem; }
+.pb-post-preview video { display: block; max-height: 320px; max-width: 100%; width: auto; border-radius: var(--radius-sm); background: #000; align-self: flex-start; }
+.pb-post-preview-strip { display: flex; gap: .4rem; overflow-x: auto; }
+.pb-post-preview-strip img { height: 160px; width: auto; border-radius: var(--radius-sm); flex: none; }
 .pb-notes { list-style: none; margin: 0; padding: .75rem 0 0; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: .3rem; font-size: .8125rem; color: var(--muted); }
 .pb-notes li { display: flex; gap: .5rem; }
 .pb-notes li::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--faint); flex: none; margin-top: .55em; }
@@ -287,3 +297,7 @@ button.pb-detail-line:hover .pb-detail-more { color: var(--text); }
 .pb-prize { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-top: 12px; }
 .pb-prize > .check { grid-column: 1 / -1; }
 @media (max-width: 640px) { .pb-prize { grid-template-columns: minmax(0, 1fr); } }
+
+/* The disabled button's tooltip: what stops it, one line each. */
+.pb-tip-line { display: block; }
+.pb-tip-line + .pb-tip-line { margin-top: .25rem; }

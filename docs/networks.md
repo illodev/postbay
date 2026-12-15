@@ -186,14 +186,22 @@ TikTok's are the strictest, because TikTok obliges an app that posts for people 
 this creator may do, and to show:
 
 - Who the post goes out as: *Posting to TikTok as* the creator's nickname (and @username).
-- **Who can see this post**: only the choices TikTok returns for this creator, nothing chosen, and it cannot be scheduled until one is.
-  Until TikTok audits the app only *Only me* is offered.
+- *What will be posted*: the video (with its cover) or the photos, as they will go out.
+- **Who can see this post**: a dropdown with the choices TikTok returns for this creator, nothing chosen, and it cannot be scheduled
+  until one is. Until TikTok audits the app every choice is still listed, but only *Only me* can be picked: the rest say *Available once
+  TikTok has audited this app.*
 - Comments, duets and stitches: all unticked, and shown switched off (not tickable) where the creator has switched them off in TikTok.
-- *This post promotes a brand, product or service*: if ticked, whether it is your own brand (labelled *Promotional content*), branded
-  content (labelled *Paid partnership*; it cannot be private, so *Only me* cannot be picked with it), or both.
-- TikTok's consent sentence, **word for word**, needing a tick: "By posting, you agree to TikTok's Music Usage Confirmation.", or "By
-  posting, you agree to TikTok's Branded Content Policy and Music Usage Confirmation." for branded content.
+- *This post promotes a brand, product or service*: if ticked, whether it is your own brand, branded content, or both, with TikTok's
+  own prompt under them: *Your photo/video will be labeled as 'Promotional content'*, or *'Paid partnership'* as soon as branded content
+  is ticked. Ticked with neither, it cannot be scheduled, and the *Schedule* button says why on hover: *You need to indicate if your
+  content promotes yourself, a third party, or both.* Branded content cannot be private, so *Only me* cannot be picked with it and says
+  *Branded content visibility cannot be set to private.*
+- TikTok's consent sentence, **word for word** and with its links to TikTok's pages, needing a tick: "By posting, you agree to TikTok's
+  Music Usage Confirmation.", or "By posting, you agree to TikTok's Branded Content Policy and Music Usage Confirmation." for branded
+  content.
 - The longest video this creator may post, and that TikTok can take a few minutes to process the post before it shows on the profile.
+
+This follows TikTok's *Content Sharing Guidelines* as they stood on 30 November 2026, which is what TikTok's audit checks.
 
 What TikTok said is kept on the account, so scheduling is checked against it (the privacy chosen is on offer, nothing is allowed that the
 creator switched off, the video is not too long), and publishing asks TikTok again just before sending: a privacy no longer offered stops

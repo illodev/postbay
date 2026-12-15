@@ -364,6 +364,8 @@ dialog.dialog::backdrop { background: rgb(5 6 8 / 72%); }
 .select-list { min-width: var(--radix-select-trigger-width); max-height: min(60vh, var(--radix-select-content-available-height, 60vh)); }
 .select-check { margin-left: auto; display: grid; color: var(--accent); }
 .select-check svg { width: 14px; height: 14px; }
+.select-item-body { display: flex; flex-direction: column; gap: .1rem; }
+.select-item-hint { font-size: .75rem; color: var(--muted); }
 .tip {
   z-index: 95; display: inline-flex; align-items: center; gap: .5rem; max-width: 280px; padding: 5px 8px; border-radius: 6px;
   background: #2f3247; color: var(--text); font-size: .75rem; line-height: 1.35; box-shadow: 0 6px 20px rgb(0 0 0 / 45%);

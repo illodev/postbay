@@ -52,6 +52,14 @@ function helpOf(locale: Locale, network: Network, f: OptionField): string | unde
   return say(locale, `option.${network}.${f.key}.help`);
 }
 
+/** Why a choice cannot be picked (TikTok: branded content cannot be "Only me"; before the audit, only "Only me" can be). */
+function whyOf(locale: Locale, network: Network, f: OptionField, why: string): string | undefined {
+  if (network === 'tiktok' && f.key === 'privacy') {
+    return say(locale, why === 'Branded content visibility cannot be set to private.' ? 'option.tiktok.privacy.whyBranded' : 'option.tiktok.privacy.whyAudit');
+  }
+  return undefined;
+}
+
 /**
  * A network's settings for the schedule dialog, in the reader's language: each label, help line and choice that the dictionary has.
  * Everything else about a field (its key, type, defaults, what it depends on, a disabled state, TikTok's notice) is kept as it was.
@@ -60,7 +68,11 @@ export function localizeOptions(network: Network, fields: OptionField[], locale:
   return fields.map((f) => {
     const label = labelOf(locale, network, f) ?? f.label;
     const help = helpOf(locale, network, f) ?? f.help;
-    const choices = f.choices?.map((c) => ({ ...c, label: say(locale, `option.${network}.${f.key}.choice.${c.value}`) ?? c.label }));
+    const choices = f.choices?.map((c) => ({
+      ...c,
+      label: say(locale, `option.${network}.${f.key}.choice.${c.value}`) ?? c.label,
+      ...(c.why ? { why: whyOf(locale, network, f, c.why) ?? c.why } : {}),
+    }));
     return { ...f, label, ...(help !== undefined ? { help } : {}), ...(choices ? { choices } : {}) };
   });
 }
