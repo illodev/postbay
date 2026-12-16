@@ -57,6 +57,8 @@ export class FakeMeta {
   reelInsights: Record<string, unknown> = { fb_reels_total_plays: 1500, blue_reels_play_count: 1200, post_video_avg_time_watched: 5400, post_video_social_actions: { COMMENT: 4, SHARE: 9 } };
   /** What the Page post a Reel makes (`{page}_{n}` for the Reel `v-n`) says: its views and the people who saw it. */
   reelPostInsights: Record<string, number> = { post_media_view: 1600, post_total_media_view_unique: 1100 };
+  /** Answer a Page post's insights with every period even when one is asked for (a test of reading them, not of asking). */
+  insightsIgnorePeriod = false;
   fbCounts = { reactions: 41, comments: 6, shares: 3, likes: 30 };
   /** False makes insights calls fail the way a connection made before they were asked for does. */
   insightsPermission = true;
@@ -294,7 +296,17 @@ export class FakeMeta {
       // Meta withdrew the impressions metrics in November 2025: asking for one fails the call.
       if (wanted.some((n) => n.startsWith('post_impressions'))) return this.err(100, '(#100) The value must be a valid insights metric');
       const source: Record<string, number> = reelPost ? this.reelPostInsights : this.fbInsights;
-      return { data: wanted.filter((n) => n in source).map((name) => ({ name, period: 'lifetime', values: [{ value: source[name] }] })) };
+      // Asked without a period, Meta answers post_total_media_view_unique twice: the lifetime figure and then the last days, one
+      // by one (measured on 16 Dec 2026: lifetime 322, then 0 and 0 for two days in the past).
+      const period = c.query.period && !this.insightsIgnorePeriod ? String(c.query.period) : undefined;
+      return {
+        data: wanted.filter((n) => n in source).flatMap((name) => [
+          ...(period === undefined || period === 'lifetime' ? [{ name, period: 'lifetime', values: [{ value: source[name] }] }] : []),
+          ...((period === undefined && name === 'post_total_media_view_unique') || period === 'day'
+            ? [{ name, period: 'day', values: [{ value: 0, end_time: '2026-11-20T08:00:00+0000' }, { value: 0, end_time: '2026-11-21T08:00:00+0000' }] }]
+            : []),
+        ]),
+      };
     }
     if ((m = /^(m-\d+)$/.exec(c.path))) {
       const med = this.media.get(m[1]!);

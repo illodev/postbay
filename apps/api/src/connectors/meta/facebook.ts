@@ -49,9 +49,22 @@ const mainOf = (input: PublishInput): MediaItem[] =>
 
 const absolute = (link?: string) => (link ? (link.startsWith('http') ? link : `https://www.facebook.com${link}`) : undefined);
 
-type InsightsAnswer = { data?: { name: string; values?: { value: unknown }[]; total_value?: { value: unknown } }[] };
-/** Each metric's lifetime value. Some are numbers, some (a Reel's social actions) are objects broken down by kind. */
-const valuesOf = (r: InsightsAnswer): Record<string, unknown> => Object.fromEntries((r.data ?? []).map((m) => [m.name, m.values?.[0]?.value ?? m.total_value?.value]));
+type InsightsAnswer = { data?: { name: string; period?: string; values?: { value: unknown }[]; total_value?: { value: unknown } }[] };
+/**
+ * Each metric's lifetime value. Some are numbers, some (a Reel's social actions) are objects broken down by kind. A metric can come
+ * more than once, one per period (a Page post's insights, asked without a period, add the last days one by one after the lifetime
+ * figure): the lifetime one wins, and otherwise the first. Taking the last made every Reel's reach the reach of a day long past, 0.
+ */
+const valuesOf = (r: InsightsAnswer): Record<string, unknown> => {
+  const out: Record<string, unknown> = {};
+  const lifetime = new Set<string>();
+  for (const m of r.data ?? []) {
+    if (lifetime.has(m.name) || (m.name in out && m.period !== 'lifetime')) continue;
+    out[m.name] = m.values?.[0]?.value ?? m.total_value?.value;
+    if (m.period === 'lifetime') lifetime.add(m.name);
+  }
+  return out;
+};
 const num = (x: unknown): number | undefined => (typeof x === 'number' && Number.isFinite(x) ? x : typeof x === 'string' && x.trim() !== '' && Number.isFinite(Number(x)) ? Number(x) : undefined);
 
 export function createFacebook(client: MetaClient): Connector {
@@ -296,7 +309,7 @@ export function createFacebook(client: MetaClient): Connector {
       if (reel && counts.post_id) {
         const postId = counts.post_id.includes('_') ? counts.post_id : `${account.externalId}_${counts.post_id}`;
         try {
-          viewers = await client.get<InsightsAnswer>(`${postId}/insights`, token, { metric: 'post_total_media_view_unique' });
+          viewers = await client.get<InsightsAnswer>(`${postId}/insights`, token, { metric: 'post_total_media_view_unique', period: 'lifetime' });
           reach = num(valuesOf(viewers).post_total_media_view_unique);
         } catch (err) {
           env.log.warn({ err: String(err) }, 'could not read the people a Facebook Reel reached');
