@@ -418,14 +418,24 @@ describe('finding the comments by asking for them', () => {
     expect((await deliveries(pub.id)).map((r) => [r.status, r.reason])).toEqual([['skipped', 'too_old']]);
   });
 
-  it('does not read the comments of a post whose rule is off, or whose prize window is long over', async () => {
+  it('reads a post for 45 days after it went out, and never one whose rule is off', async () => {
     const off = await published(ig);
     await ruleOn(off.id, { active: false, noticeConfirmed: false });
     comment(off.externalId, { id: 'c-off', personId: 'u-off', username: 'off' });
-    const stale = await published(ig);
-    await ruleOn(stale.id);
-    await env.db.query(`update publication set published_at = $2 where id = $1`, [stale.id, at(-9 * DAY)]);
-    comment(stale.externalId, { id: 'c-stale', personId: 'u-stale', username: 'stale' });
+    const old = await published(ig);
+    await ruleOn(old.id);
+    const wentOut = (days: number) => env.db.query(`update publication set published_at = $2 where id = $1`, [old.id, at(-days * DAY)]);
+    // Weeks later a new comment is still answered: Meta's 7 days count from the comment.
+    await wentOut(44);
+    comment(old.externalId, { id: 'c-weeks', personId: 'u-weeks', username: 'weeks', at: env.clock.now().getTime() - 5 * MIN });
+    expect(await pollComments(env.ctx)).toBe(1);
+    expect((await deliveries(old.id)).map((r) => [r.comment_id, r.status])).toEqual([['c-weeks', 'pending']]);
+    expect(await deliveries(off.id)).toHaveLength(0);
+
+    await wentOut(46);
+    env.clock.advance(5000);
+    env.meta.calls.length = 0;
+    comment(old.externalId, { id: 'c-stale', personId: 'u-stale', username: 'stale' });
     expect(await pollComments(env.ctx)).toBe(0);
     expect(env.meta.callsTo(/comments$/, 'GET')).toHaveLength(0);
   });

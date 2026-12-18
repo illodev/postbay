@@ -40,8 +40,11 @@ const LEASE_MS = 5 * 60_000;
 const MAX_FILE = 200 * 1024 * 1024;
 const UPLOAD_TTL_SEC = 3600;
 const POLL_LEASE_MS = 5 * 60_000;
-/** A post is no longer worth reading comments on once its prize window has long passed. */
-const POLL_UNTIL_MS = 8 * 86_400_000;
+/**
+ * How long after it goes out a post's comments are read. Meta's 7 days for answering count from the comment, not from the post, and
+ * until Meta has reviewed the app nothing else finds a comment: a person (or Meta's reviewer, weeks later) may still ask for the prize.
+ */
+const POLL_UNTIL_MS = 45 * 86_400_000;
 
 /** The permission each network needs before it may send a private reply. */
 const MESSAGING_SCOPE: Record<string, string> = { instagram: 'instagram_manage_messages', facebook: 'pages_messaging' };

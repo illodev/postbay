@@ -73,7 +73,8 @@ An assistant does the whole way with `list_prizes`, `create_prize` (from the pie
 
 1. **A comment arrives.** Meta pushes it to `$APP_URL/api/meta/webhook` (signed with the app secret; the handshake uses
    `META_WEBHOOK_VERIFY_TOKEN`), or the worker finds it while reading the comments of posts with a running rule every
-   `PRIZE_POLL_SECONDS`. Only top-level comments that contain the keyword and are not the account's own count.
+   `PRIZE_POLL_SECONDS`, for 45 days after the post goes out. Until Meta has reviewed the app, reading is how comments are found. Only
+   top-level comments that contain the keyword and are not the account's own count.
 2. **The private reply** is sent to the comment, within Meta's rules: one message per comment, within 7 days of it, and no more than 700 an
    hour per account (Meta's own cap is 750). The same person gets the same prize once, whichever post they commented on, even if two
    comments arrive at once (the database enforces it). If it cannot go yet it is retried with growing waits, never past the seven days.
