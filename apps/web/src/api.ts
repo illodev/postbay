@@ -114,6 +114,10 @@ export interface PieceSummary {
   ai_generated: boolean;
   created_at: string;
   variant_count: number;
+  /** Variants whose latest version is in review, has changes requested or is approved. */
+  live_variants: number;
+  /** Of those, the ones whose latest version is approved. */
+  approved_variants: number;
   open_comments: number;
   campaign_id: string | null;
   campaign_name: string | null;

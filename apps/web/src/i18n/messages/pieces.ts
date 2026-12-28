@@ -74,6 +74,8 @@ export const pieces = define({
     'pieces.card.pdf': 'PDF',
     'pieces.card.pdfFiles': 'PDF · {count}',
     'pieces.card.nextTitle': 'Próxima publicación: {when}, en {network}',
+    'pieces.card.approvedPart': '{approved}/{total} aprobadas',
+    'pieces.card.approvedPartTitle': { one: 'Su única variante ya está aprobada', other: '{approved} de sus {count} variantes ya están aprobadas; el resto espera revisión' },
     'pieces.card.byAgent': 'La última versión es del agente',
 
     'pieces.menu.open': 'Abrir',
@@ -259,6 +261,8 @@ export const pieces = define({
     'pieces.card.pdf': 'PDF',
     'pieces.card.pdfFiles': 'PDF · {count}',
     'pieces.card.nextTitle': 'Next publication: {when}, on {network}',
+    'pieces.card.approvedPart': '{approved}/{total} approved',
+    'pieces.card.approvedPartTitle': { one: 'Its only variant is already approved', other: '{approved} of its {count} variants are already approved; the rest await review' },
     'pieces.card.byAgent': 'The latest version is the agent’s',
 
     'pieces.menu.open': 'Open',

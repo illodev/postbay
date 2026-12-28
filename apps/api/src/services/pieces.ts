@@ -133,6 +133,8 @@ export async function listPieces(ctx: Ctx, p: Principal, brandId: string, f: { s
     `select p.*,
        cp.name as campaign_name,
        (select count(*)::int from variant v where v.piece_id = p.id) as variant_count,
+       vs.live_variants,
+       vs.approved_variants,
        (select count(*)::int from comment c join version ver on ver.id = c.version_id join variant v on v.id = ver.variant_id
          where v.piece_id = p.id and c.parent_id is null and c.status = 'open' and ver.review_state in ('in_review','changes_requested','approved')) as open_comments,
        lv.latest_version,
@@ -143,6 +145,17 @@ export async function listPieces(ctx: Ctx, p: Principal, brandId: string, f: { s
        pn.last_published_at
      from piece p
      left join campaign cp on cp.id = p.campaign_id
+     -- Of the variants whose latest version is still live (the ones the piece's own state is derived from, see
+     -- refreshPieceState), how many have that version approved: a piece stays "in review" while any is pending.
+     cross join lateral (
+       select count(*) filter (where s.review_state in ('in_review','changes_requested','approved'))::int as live_variants,
+              count(*) filter (where s.review_state = 'approved')::int as approved_variants
+       from (
+         select distinct on (ver.variant_id) ver.review_state
+         from variant v join version ver on ver.variant_id = v.id
+         where v.piece_id = p.id order by ver.variant_id, ver.number desc
+       ) s
+     ) vs
      left join lateral (
        select json_build_object(
          'id', ver.id, 'number', ver.number, 'review_state', ver.review_state, 'created_at', ver.created_at,

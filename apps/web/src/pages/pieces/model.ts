@@ -20,6 +20,16 @@ export function stageOf(p: PieceSummary): Stage {
   return 'approved';
 }
 
+/**
+ * How much of a piece that is still in review is already approved: "1/2" when one of its two variants is. Null when there
+ * is nothing to add to the state: nothing approved yet, or the piece is not waiting on a review.
+ */
+export function approvedPart(p: PieceSummary): { approved: number; total: number } | null {
+  if (p.review_state !== 'in_review' && p.review_state !== 'changes_requested') return null;
+  if (!p.approved_variants) return null;
+  return { approved: p.approved_variants, total: p.live_variants };
+}
+
 /** Whether a piece is in the state filter. "Approved" is every approved piece, as the sidebar counts them. */
 export function inState(p: PieceSummary, state: string): boolean {
   if (!state) return p.review_state !== 'discarded';

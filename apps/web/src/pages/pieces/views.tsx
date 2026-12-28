@@ -6,7 +6,7 @@ import { Icon, type IconName } from '../../components/icons';
 import { Chip, Menu, MenuItem, MenuSeparator, NetMark, Skeleton, Tip, Tipped } from '../../components/ui';
 import { t, tMaybe, type Key } from '../../i18n';
 import { NETWORK_LABEL, STATE_LABEL } from '../../lib/format';
-import { ago, BOARD, FIRST_DIR, mediaLabel, stageOf, when, type Look, type Sort, type SortKey, type Stage } from './model';
+import { ago, approvedPart, BOARD, FIRST_DIR, mediaLabel, stageOf, when, type Look, type Sort, type SortKey, type Stage } from './model';
 
 const netName = (n: string) => NETWORK_LABEL[n] ?? n;
 
@@ -58,6 +58,24 @@ function MetaLine({ p, zone }: { p: PieceSummary; zone: string }) {
       <span className="pz-dot" aria-hidden="true">·</span>
       <time dateTime={v.created_at} className="pz-by-when">{ago(v.created_at)}</time>
     </span>
+  );
+}
+
+/**
+ * Beside the state of a piece that is in review with part of it already approved: "1/2 approved" where there is room (a row
+ * of the list, a card of the board), a tick and "1/2" on a thumbnail.
+ */
+function ApprovedPart({ p, className, short }: { p: PieceSummary; className: string; short?: boolean }) {
+  const part = approvedPart(p);
+  if (!part) return null;
+  const title = t('pieces.card.approvedPartTitle', { count: part.total, approved: part.approved });
+  return (
+    <Tip label={title}>
+      <span className={className} aria-label={title}>
+        {short ? <Icon name="check" /> : <i style={{ background: STAGE_COLOUR.approved }} aria-hidden="true" />}
+        {short ? `${part.approved}/${part.total}` : t('pieces.card.approvedPart', part)}
+      </span>
+    </Tip>
   );
 }
 
@@ -160,7 +178,10 @@ function PieceCard({ p, look, selected, selecting, onToggle, actions, zone }: {
           }}
         />
         <Check checked={selected} label={t('pieces.card.select', { title: p.title })} onToggle={(range) => onToggle(p.id, range)} />
-        <span className="pz-ov pz-ov-state"><i style={{ background: STAGE_COLOUR[stage] }} aria-hidden="true" />{STATE_LABEL[stage]}</span>
+        <span className="pz-ov-tl">
+          <span className="pz-ov pz-ov-state"><i style={{ background: STAGE_COLOUR[stage] }} aria-hidden="true" />{STATE_LABEL[stage]}</span>
+          <ApprovedPart p={p} className="pz-ov pz-ov-part" short />
+        </span>
         {v && <Tip label={t('pieces.card.version', { number: v.number })}><span className="pz-ov pz-ov-tr">V{v.number}</span></Tip>}
         {p.open_comments > 0 && (
           <Tip label={t('pieces.card.comments', { count: p.open_comments })}>
@@ -249,6 +270,7 @@ function BoardCard({ p, zone, onDragStart, onDragEnd }: { p: PieceSummary; zone:
           {v && <span className="pz-vtag">V{v.number}</span>}
           {p.open_comments > 0 && <Tip label={t('pieces.card.comments', { count: p.open_comments })}><span className="pz-bcount"><Icon name="bubble" />{p.open_comments}</span></Tip>}
           {p.latest_by_agent && <Tip label={t('pieces.card.byAgent')}><span className="pz-bagent"><Avatar agent size={14} /></span></Tip>}
+          <ApprovedPart p={p} className="pz-part" />
         </div>
         <Tipped label={stage === 'scheduled' && p.next_publication ? t('pieces.card.nextTitle', { when: date, network: netName(p.next_publication.network) }) : undefined}>
           <div
@@ -450,7 +472,7 @@ export function ListView({ pieces, sort, onSort, selected, onToggle, onToggleAll
                   </span>
                 </td>
                 <td className="pz-c-camp">{p.campaign_name ?? <span className="pz-none">—</span>}</td>
-                <td className="pz-c-state"><Chip state={stageOf(p)} /></td>
+                <td className="pz-c-state"><Chip state={stageOf(p)} /><ApprovedPart p={p} className="pz-part" /></td>
                 <td className="pz-c-ver">{v ? <span className="pz-vtag">V{v.number}</span> : <span className="pz-none">—</span>}</td>
                 <td className="pz-c-author">
                   {!v ? <span className="pz-none">—</span> : <span className="pz-by">{v.by_agent ? <Avatar agent size={18} /> : <Avatar name={v.author} size={18} />}<span className="pz-by-name">{v.by_agent ? t('common.agent') : v.author}</span></span>}

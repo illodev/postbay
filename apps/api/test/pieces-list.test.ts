@@ -76,6 +76,26 @@ describe('the pieces list', () => {
     expect(new Date(r.updated_at).getTime()).toBeGreaterThanOrEqual(new Date(r.latest_version.created_at).getTime());
   });
 
+  it('says how many variants of a piece in review are already approved', async () => {
+    const { pieceId, variantId } = await env.makePiece(env.users.producer, 'video', '9:16');
+    // A variant with nothing uploaded is not one to approve.
+    const second = await env.call(env.users.producer, 'POST', `/api/pieces/${pieceId}/variants`, { format: '16:9' });
+    expect(await row(pieceId)).toMatchObject({ variant_count: 2, live_variants: 0, approved_variants: 0 });
+
+    const v1 = await env.newVersion(env.users.producer, variantId);
+    expect(await row(pieceId)).toMatchObject({ review_state: 'in_review', live_variants: 1, approved_variants: 0 });
+    expect((await env.approve(env.users.approver, v1.body.id)).body).toMatchObject({ review_state: 'approved' });
+    expect(await row(pieceId)).toMatchObject({ review_state: 'approved', live_variants: 1, approved_variants: 1 });
+
+    // A second variant arrives: the piece is in review again, and the card can say one of the two is approved.
+    await env.newVersion(env.users.producer, second.body.id);
+    expect(await row(pieceId)).toMatchObject({ review_state: 'in_review', live_variants: 2, approved_variants: 1 });
+
+    // A new version of the approved variant voids that approval: only a variant's latest version counts.
+    await env.newVersion(env.users.producer, variantId);
+    expect(await row(pieceId)).toMatchObject({ review_state: 'in_review', live_variants: 2, approved_variants: 0 });
+  });
+
   it('counts a carousel’s pictures and gives no duration for them', async () => {
     const { pieceId, variantId } = await env.makePiece(env.users.producer, 'carousel', 'carousel');
     const files = [0, 1, 2].map((i) => ({ name: `slide-${i}.png`, mime: 'image/png', kind: 'image', position: i }));

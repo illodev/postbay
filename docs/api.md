@@ -13,7 +13,7 @@ The tables below are the routes that matter most; `apps/api/src/routes/index.ts`
 
 | Method and path | What it does |
 | --- | --- |
-| `GET`, `POST /brands/:id/pieces` | List pieces (`state`, `q`); create one (optionally with `source`, where its project lives, and `slot`: `{ id, at }`, the slot occurrence it is made for) |
+| `GET`, `POST /brands/:id/pieces` | List pieces (`state`, `q`; each says how many of its variants have their latest version approved, `approved_variants` of `live_variants`, which the page shows beside the state of a piece still in review); create one (optionally with `source`, where its project lives, and `slot`: `{ id, at }`, the slot occurrence it is made for) |
 | `GET`, `PATCH /pieces/:id`; `POST /pieces/:id/discard` | A piece with its variants, versions and publications; edit it; discard it |
 | `POST /pieces/:id/variants` | Add a variant (a format and a style from the brand's list) |
 | `POST /variants/:id/uploads` | Declare files with their size and sha256 and get signed upload addresses; with `resumable: true` for a big file, an upload to send in pieces instead |

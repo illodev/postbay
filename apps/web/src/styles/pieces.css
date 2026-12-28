@@ -91,10 +91,17 @@
 .pz-ov-bl { left: 8px; bottom: 8px; }
 .pz-ov-br { position: absolute; z-index: 2; right: 8px; bottom: 8px; display: flex; gap: 4px; pointer-events: none; }
 .pz-ov-br .pz-ov { position: static; }
-.pz-ov-state { top: 8px; left: 8px; max-width: calc(100% - 52px); transition: transform .14s ease; }
-.pz-ov-state i { width: 6px; height: 6px; border-radius: 50%; flex: none; }
+/* the state and, beside it, how much of a piece in review is already approved */
+.pz-ov-tl { position: absolute; z-index: 2; top: 8px; left: 8px; max-width: calc(100% - 52px); display: flex; gap: 4px; pointer-events: none; transition: transform .14s ease; }
+.pz-ov-tl .pz-ov { position: static; flex: none; }
+.pz-ov-state i, .pz-ov-part i, .pz-part i { width: 6px; height: 6px; border-radius: 50%; flex: none; }
+.pz-ov-part { gap: 2px; font-weight: 600; }
+.pz-ov-part svg { color: var(--good); }
 /* the tick box takes the corner while picking, and the state steps aside */
-.pz-card:hover .pz-ov-state, .pz-card.is-selecting .pz-ov-state, .pz-card:focus-within .pz-ov-state { transform: translateX(26px); }
+.pz-card:hover .pz-ov-tl, .pz-card.is-selecting .pz-ov-tl, .pz-card:focus-within .pz-ov-tl { transform: translateX(26px); }
+/* the same, in a row of the list and on a card of the board */
+.pz-part { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; font-size: .71875rem; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pz-bmeta .pz-part { margin-left: 0; }
 .pz-ov-title { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; padding: 28px 10px 9px; pointer-events: none; font-size: .8125rem; font-weight: 500; line-height: 1.25; color: #fff; background: linear-gradient(transparent, rgb(0 0 0 / 78%)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; transition: opacity .15s; }
 .pz-card:hover .pz-ov-title, .pz-card:focus-within .pz-ov-title { opacity: 1; }
 .pz-card:not(:has(.pz-meta)):hover .pz-ov-bl, .pz-card:not(:has(.pz-meta)):hover .pz-ov-br { opacity: 0; }
@@ -226,7 +233,7 @@
 .pz-c-check { width: 40px; padding-right: 0 !important; }
 .pz-c-thumb { width: 52px; padding-left: 4px !important; padding-right: 4px !important; }
 .pz-c-camp { width: 130px; color: var(--muted) !important; }
-.pz-c-state { width: 132px; }
+.pz-c-state { width: 216px; white-space: nowrap; }
 .pz-c-ver { width: 64px; }
 .pz-c-author { width: 150px; }
 .pz-c-num { width: 60px; }
